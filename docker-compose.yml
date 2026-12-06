@@ -1,0 +1,193 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pet_portal}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev_password}
+      CORE_DB_PASSWORD: ${CORE_DB_PASSWORD:-core_dev_password}
+      MEDICAL_DB_PASSWORD: ${MEDICAL_DB_PASSWORD:-medical_dev_password}
+      RESCUE_DB_PASSWORD: ${RESCUE_DB_PASSWORD:-rescue_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_dev_password}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+
+  adoption-core:
+    build: ./services/adoption-core
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://core_user:${CORE_DB_PASSWORD:-core_dev_password}@postgres:5432/${POSTGRES_DB:-pet_portal}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET:-local_only_jwt_signing_secret_change_me_before_deploying}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_dev_password}
+      MINIO_BUCKET: ${MINIO_BUCKET:-pets}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  medical-records:
+    build: ./services/medical-records
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://medical_user:${MEDICAL_DB_PASSWORD:-medical_dev_password}@postgres:5432/${POSTGRES_DB:-pet_portal}
+      CORE_SERVICE_URL: http://adoption-core:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      adoption-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rescue-geo-1:
+    build: ./services/rescue-geo
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://rescue_user:${RESCUE_DB_PASSWORD:-rescue_dev_password}@postgres:5432/${POSTGRES_DB:-pet_portal}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      NOMINATIM_URL: ${NOMINATIM_URL:-https://nominatim.openstreetmap.org/search}
+      NOMINATIM_USER_AGENT: ${NOMINATIM_USER_AGENT:-pet-portal-prototype/0.1 (local-demo)}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rescue-geo-2:
+    build: ./services/rescue-geo
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://rescue_user:${RESCUE_DB_PASSWORD:-rescue_dev_password}@postgres:5432/${POSTGRES_DB:-pet_portal}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      NOMINATIM_URL: ${NOMINATIM_URL:-https://nominatim.openstreetmap.org/search}
+      NOMINATIM_USER_AGENT: ${NOMINATIM_USER_AGENT:-pet-portal-prototype/0.1 (local-demo)}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build: ./services/worker
+    environment:
+      PORT: 3000
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      DATABASE_URL: postgres://core_user:${CORE_DB_PASSWORD:-core_dev_password}@postgres:5432/${POSTGRES_DB:-pet_portal}
+      RESCUE_DATABASE_URL: postgres://rescue_user:${RESCUE_DB_PASSWORD:-rescue_dev_password}@postgres:5432/${POSTGRES_DB:-pet_portal}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_dev_password}
+      MINIO_BUCKET: ${MINIO_BUCKET:-pets}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      RESCUE_GEO_URLS: http://rescue-geo-1:3000,http://rescue-geo-2:3000
+      MEDICAL_RECORDS_URL: http://medical-records:3000
+      JWT_SECRET: ${JWT_SECRET:-local_only_jwt_signing_secret_change_me_before_deploying}
+      MINIO_URL: http://minio:9000
+      MINIO_BUCKET: ${MINIO_BUCKET:-pets}
+      SOS_RATE_LIMIT_PER_MINUTE: ${SOS_RATE_LIMIT_PER_MINUTE:-10}
+    depends_on:
+      adoption-core:
+        condition: service_healthy
+      medical-records:
+        condition: service_healthy
+      rescue-geo-1:
+        condition: service_healthy
+      rescue-geo-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8080/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    environment:
+      GATEWAY_PROXY_TARGET: http://gateway:8080
+    ports:
+      - "5173:4173"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

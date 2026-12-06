@@ -1,0 +1,23 @@
+{
+  "name": "pet-adoption-shelter-portal",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test:conformance": "node tests/conformance/check-boundaries.mjs",
+    "test:integration": "node --test tests/integration/cross-service.test.mjs",
+    "test:unit": "npm --prefix gateway test && npm --prefix services/adoption-core test && npm --prefix services/medical-records test && npm --prefix services/rescue-geo test && npm --prefix services/worker test",
+    "qas:seed": "node tests/qas/seed_10k_animals.mjs",
+    "qas:seed:clean": "node tests/qas/seed_10k_animals.mjs --clean",
+    "qas:q1": "node tests/qas/qas1_dynamic_schema.mjs",
+    "qas:q3": "node tests/qas/qas3_medical_security.mjs",
+    "qas:q5": "node tests/qas/qas5_sos_failover.mjs",
+    "qas:q6": "node tests/qas/qas6_search_load.mjs",
+    "qas:q6:k6": "k6 run tests/qas/qas6_search_load.js"
+  },
+  "devDependencies": {
+    "pg": "^8.13.3"
+  }
+}
