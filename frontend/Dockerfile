@@ -1,7 +1,7 @@
-FROM node:22-alpine
+FROM node:22-bookworm-slim
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm install --ignore-scripts && sync && npm rebuild
 COPY tsconfig.json vite.config.ts index.html ./
 COPY src ./src
 RUN npm run build
