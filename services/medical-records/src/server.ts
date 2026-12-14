@@ -18,7 +18,7 @@ function requiredEnvironment(name: string): string {
   return value;
 }
 
-const databaseUrl = requiredEnvironment("DATABASE_URL");
+const databaseUrl = process.env.MEDICAL_DATABASE_URL ?? requiredEnvironment("DATABASE_URL");
 const coreServiceUrl =
   process.env.CORE_SERVICE_URL ?? "http://adoption-core:3000";
 

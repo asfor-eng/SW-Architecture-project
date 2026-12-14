@@ -34,7 +34,10 @@ async function auditDenied(
       `${medicalRecordsUrl.replace(/\/+$/, "")}/internal/audit`,
       {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "x-internal-token": process.env.INTERNAL_TOKEN ?? ""
+        },
         body: JSON.stringify({
           userId: user?.userId ?? null,
           role: user?.role ?? "UNKNOWN",
@@ -65,6 +68,25 @@ export function createGateway(config: GatewayConfig): {
   const app = express();
   const rateLimiter = new IpRateLimiter(config.sosRateLimitPerMinute, 60_000);
   app.disable("x-powered-by");
+  // Behind a hosting proxy, use the real client IP for SOS rate limiting.
+  if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
+
+  // Lets the separately hosted UI (CORS_ORIGINS, comma-separated) call the API from the browser.
+  const corsOrigins = (process.env.CORS_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+  app.use((req, res, next) => {
+    const origin = req.get("origin");
+    if (origin && corsOrigins.includes(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key");
+      if (req.method === "OPTIONS") {
+        res.status(204).end();
+        return;
+      }
+    }
+    next();
+  });
 
   app.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok" });

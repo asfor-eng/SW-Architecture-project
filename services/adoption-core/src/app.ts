@@ -23,6 +23,15 @@ export interface AppControllers {
 
 export function createApp(controllers: AppControllers): Express {
   const app = express();
+  // Services are publicly reachable on the free host, so only accept calls carrying the gateway's shared token.
+  app.use((req, res, next) => {
+    const token = process.env.INTERNAL_TOKEN;
+    if (!token || req.path === "/health" || req.get("x-internal-token") === token) {
+      next();
+      return;
+    }
+    res.status(403).json({ code: "FORBIDDEN", message: "Direct service access is not allowed" });
+  });
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 10 * 1024 * 1024, files: 1 }

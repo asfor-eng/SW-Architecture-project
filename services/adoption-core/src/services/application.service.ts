@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { AppError, isRecord, isUuid } from "../errors";
+import { CacheAdapter } from "../adapters/cache.adapter";
 import { JobPublisher } from "../adapters/job-publisher.adapter";
 import { ApplicationRepository } from "../repositories/application.repository";
 import { ApplicationRecord, ApplicationStatus } from "../types";
@@ -7,7 +8,8 @@ import { ApplicationRecord, ApplicationStatus } from "../types";
 export class ApplicationService {
   constructor(
     private readonly applications: ApplicationRepository,
-    private readonly jobs: JobPublisher
+    private readonly jobs: JobPublisher,
+    private readonly cache?: CacheAdapter
   ) {}
 
   async submitApplication(userId: string, input: unknown): Promise<ApplicationRecord> {
@@ -18,7 +20,10 @@ export class ApplicationService {
     if (!isRecord(answers)) {
       throw new AppError(400, "VALIDATION_FAILED", "Application answers must be an object");
     }
-    return this.applications.submit(randomUUID(), input.animalId, userId, answers);
+    const application = await this.applications.submit(randomUUID(), input.animalId, userId, answers);
+    // The animal is now reserved (PENDING); drop cached search results so a refresh shows it.
+    await this.cache?.invalidateByPrefix("animal-search:");
+    return application;
   }
 
   async updateStatus(

@@ -14,6 +14,15 @@ export interface AppControllers {
 export function createApp(controllers: AppControllers): Express {
   const app = express();
   app.disable("x-powered-by");
+  // Services are publicly reachable on the free host, so only accept calls carrying the gateway's shared token.
+  app.use((req, res, next) => {
+    const token = process.env.INTERNAL_TOKEN;
+    if (!token || req.path === "/health" || req.get("x-internal-token") === token) {
+      next();
+      return;
+    }
+    res.status(403).json({ code: "FORBIDDEN", message: "Direct service access is not allowed" });
+  });
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/health", asyncHandler(controllers.health.check));

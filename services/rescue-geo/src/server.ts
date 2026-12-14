@@ -19,7 +19,7 @@ function requiredEnvironment(name: string): string {
   return value;
 }
 
-const databaseUrl = requiredEnvironment("DATABASE_URL");
+const databaseUrl = process.env.RESCUE_DATABASE_URL ?? requiredEnvironment("DATABASE_URL");
 const redisUrl = requiredEnvironment("REDIS_URL");
 
 async function start(): Promise<void> {

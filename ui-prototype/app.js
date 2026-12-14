@@ -1,4 +1,4 @@
-// PetPortal UI prototype: sample data only, no backend.
+// PetPortal UI: talks to the API gateway (backend on Render, database on Supabase).
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -30,51 +30,50 @@ document.documentElement.style.setProperty('--wave-red', wave('#c0412a'));
 document.querySelector('[data-seal="mini"]').innerHTML = rings(112, 18, 3);
 const seal = (text, tone = '', extra = '') => `<div class="seal ${tone ? 'seal--' + tone : ''} ${extra}">${rings()}<span class="seal__text">${text}</span></div>`;
 
-// ---------- sample data ----------
-const SHELTERS = { maadi: 'Maadi Paws Shelter', giza: 'Giza Street Dogs Rescue', helio: 'Heliopolis Cat House' };
-const FIELDS = {
-  dog: [
-    { key: 'kids', label: 'Good with kids', type: 'yesno', filter: true, by: 'Sara M. (staff)', on: '2 Nov 2026' },
-    { key: 'leash', label: 'Leash trained', type: 'yesno', filter: true, by: 'Sara M. (staff)', on: '2 Nov 2026' },
-    { key: 'energy', label: 'Energy level', type: 'choice', options: ['Calm', 'Medium', 'High'], filter: true, by: 'Omar K. (staff)', on: '9 Nov 2026' },
-  ],
-  cat: [
-    { key: 'kids', label: 'Good with kids', type: 'yesno', filter: true, by: 'Sara M. (staff)', on: '2 Nov 2026' },
-    { key: 'litter', label: 'Litter trained', type: 'yesno', filter: true, by: 'Mona A. (staff)', on: '4 Nov 2026' },
-    { key: 'indoor', label: 'Indoor only', type: 'yesno', filter: true, by: 'Mona A. (staff)', on: '4 Nov 2026' },
-  ],
-};
-const DOG = b => `https://images.dog.ceo/breeds/${b}`;
-const CAT = id => `https://cdn2.thecatapi.com/images/${id}.jpg`;
-const PETS = [
-  { id: 'nour', name: 'Nour', species: 'dog', breed: 'Belgian Malinois', age: '3 years', sex: 'Female', shelter: 'maadi', serial: 'PP-A-0412', img: DOG('malinois/n02105162_6343.jpg'), intake: '12 Oct 2026', cleared: true, until: '14 Mar 2027', vals: { kids: true, leash: true, energy: 'High' } },
-  { id: 'zaatar', name: 'Zaatar', species: 'dog', breed: 'Lhasa Apso', age: '5 years', sex: 'Male', shelter: 'giza', serial: 'PP-A-0415', img: DOG('lhasa/n02098413_2199.jpg'), intake: '20 Oct 2026', cleared: true, until: '2 Apr 2027', vals: { kids: true, leash: false, energy: 'Calm' } },
-  { id: 'bobo', name: 'Bobo', species: 'dog', breed: 'Border Collie', age: '2 years', sex: 'Male', shelter: 'maadi', serial: 'PP-A-0417', img: DOG('collie-border/n02106166_1705.jpg'), intake: '24 Oct 2026', cleared: true, until: '24 Apr 2027', vals: { kids: true, leash: true, energy: 'High' } },
-  { id: 'fifi', name: 'Fifi', species: 'dog', breed: 'Papillon', age: '1 year', sex: 'Female', shelter: 'giza', serial: 'PP-A-0421', img: DOG('papillon/n02086910_3455.jpg'), intake: '1 Nov 2026', cleared: true, until: '1 May 2027', vals: { kids: false, leash: true, energy: 'Medium' } },
-  { id: 'kamoun', name: 'Kamoun', species: 'dog', breed: 'Coonhound', age: '4 years', sex: 'Male', shelter: 'giza', serial: 'PP-A-0423', img: DOG('coonhound/n02089078_2478.jpg'), intake: '28 Nov 2026', cleared: false, vals: { kids: true, leash: false, energy: 'Medium' } },
-  { id: 'mishmish', name: 'Mishmish', species: 'cat', breed: 'Domestic shorthair', age: '2 years', sex: 'Female', shelter: 'helio', serial: 'PP-A-0426', img: CAT('b8e'), intake: '3 Nov 2026', cleared: true, until: '3 May 2027', vals: { kids: true, litter: true, indoor: true } },
-  { id: 'loz', name: 'Loz', species: 'cat', breed: 'Domestic shorthair', age: '1 year', sex: 'Male', shelter: 'helio', serial: 'PP-A-0429', img: CAT('2ij'), intake: '10 Nov 2026', cleared: true, until: '10 May 2027', vals: { kids: true, litter: true, indoor: false } },
-  { id: 'simsim', name: 'Simsim', species: 'cat', breed: 'Domestic longhair', age: '6 years', sex: 'Female', shelter: 'maadi', serial: 'PP-A-0431', img: CAT('abt'), intake: '30 Nov 2026', cleared: false, vals: { kids: false, litter: true, indoor: true } },
-];
-// Values staff would fill in for the field added during the demo.
-const DEMO_VALUES = { 'good-with-cats': { nour: false, zaatar: true, bobo: true, fifi: true, kamoun: false } };
-const MED = {
-  nour: [
-    { date: '18 Oct 2026', type: 'Vaccination', details: 'Rabies, 1-year vaccine', vet: 'Dr. Hana Fathy', serial: 'MR-2210' },
-    { date: '18 Oct 2026', type: 'Vaccination', details: 'DHPP booster', vet: 'Dr. Hana Fathy', serial: 'MR-2211' },
-    { date: '2 Nov 2026', type: 'Treatment', details: 'Deworming, 2 tablets, no side effects', vet: 'Dr. Karim Adel', serial: 'MR-2264' },
-    { date: '14 Nov 2026', type: 'Health clearance', details: 'Fit for adoption, valid until 14 Mar 2027', vet: 'Dr. Hana Fathy', serial: 'MR-2301' },
-  ],
-};
-const ACCESS = [
-  { when: 'Yesterday 16:40', who: 'Omar K. (shelter staff)', result: 'DENIED' },
-  { when: 'Yesterday 11:05', who: 'Dr. Hana Fathy (vet)', result: 'ALLOWED' },
-];
+// ---------- backend ----------
+// Backend address comes from the link (?api=https://....trycloudflare.com) and is remembered.
+const apiParam = new URLSearchParams(location.search).get('api');
+if (apiParam) localStorage.setItem('pp-api', apiParam);
+const API = (localStorage.getItem('pp-api') || 'http://localhost:7860').replace(/\/+$/, '') + '/api/v1';
+const ACCOUNTS = { public: 'public@example.test', staff: 'shelter@example.test', vet: 'medical@example.test' };
+const tokens = {};
+async function login(role) {
+  const r = await fetch(API + '/core/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: ACCOUNTS[role], password: 'DemoPassword123!' }) });
+  if (!r.ok) throw new Error('Could not sign in as ' + role);
+  return (await r.json()).token;
+}
+async function api(path, { method = 'GET', body, role, headers = {} } = {}, retry = true) {
+  const h = { ...headers };
+  if (body) h['Content-Type'] = 'application/json';
+  if (role) h.Authorization = 'Bearer ' + (tokens[role] ??= await login(role));
+  const res = await fetch(API + path, { method, headers: h, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => null);
+  if (res.status === 401 && role && retry) { delete tokens[role]; return api(path, { method, body, role, headers }, false); }
+  if (!res.ok) throw Object.assign(new Error(data?.message || `Request failed (${res.status})`), { status: res.status, code: data?.code });
+  return data;
+}
+const FIELDS = { dog: [], cat: [] }, SPECIES = {};
+let PETS = [];
+const toField = f => ({ id: f.id, key: f.key, label: f.label, type: { bool: 'yesno', enum: 'choice' }[f.type] || f.type, options: f.options || [], filter: f.filterable, on: 'Stored in database' });
+const toPet = a => { const v = a.attributes || {}; return { id: a.id, name: a.name, species: (a.species_name || '').toLowerCase(), breed: v.breed || '', age: v.age || '', sex: v.sex || '', shelter: v.shelter || 'Demo City Animal Shelter', serial: v.serial || a.id.slice(0, 8), img: v.img || 'https://images.dog.ceo/breeds/terrier-norfolk/n02094114_1505.jpg', intake: v.intake || new Date(a.created_at).toLocaleDateString('en-GB'), cleared: a.is_cleared, status: a.status, until: v.until || 'six months from clearance', vals: v }; };
+async function loadData() {
+  const species = await api('/core/species');
+  for (const sp of species) {
+    const k = sp.name.toLowerCase(); if (!FIELDS[k]) continue;
+    SPECIES[k] = sp.id;
+    const schema = await api(`/core/species/${sp.id}/schema`);
+    FIELDS[k] = (schema.fields || schema).filter(f => f.active !== false && f.key !== 'breed').map(toField);
+  }
+  const res = await Promise.all(['Dog', 'Cat'].map(n => api('/core/animals?species=' + n)));
+  PETS = res.flatMap(r => r.animals).map(toPet);
+}
+const ready = loadData();
+const ACCESS = [];
 const ROLES = { public: 'Adopter (public)', staff: 'Shelter staff', vet: 'Vet' };
 const state = { role: localStorage.getItem('pp-role') || 'public', species: 'all', q: '', f: {}, fieldStart: null, fieldDone: null, tab: 'dog', serialN: 2302, logN: 5531 };
 
-const fieldsFor = sp => (sp === 'all' ? [...FIELDS.dog, ...FIELDS.cat].filter((f, i, a) => a.findIndex(x => x.key === f.key) === i) : FIELDS[sp]).filter(f => !f.hidden);
-const valOf = (pet, key) => pet.vals[key] ?? DEMO_VALUES[key]?.[pet.id];
+const fieldsFor = sp => (sp === 'all' ? [...FIELDS.dog, ...FIELDS.cat].filter((f, i, a) => a.findIndex(x => x.key === f.key) === i) : FIELDS[sp] || []).filter(f => !f.hidden);
+const valOf = (pet, key) => pet.vals[key];
 const show = (f, v) => v === undefined ? '<span class="hint">Not recorded yet</span>' : f.type === 'yesno' ? (v ? 'Yes' : 'No') : esc(v);
 
 function toast(msg) {
@@ -89,7 +88,11 @@ function setRole(r) { if (!ROLES[r]) return; state.role = r; roleSel.value = r; 
 roleSel.addEventListener('change', () => { setRole(roleSel.value); route(); });
 
 let map = null, tick = null;
-function route() {
+async function route() {
+  if (!PETS.length) {
+    app.innerHTML = '<div class="empty"><strong>Loading from the server…</strong>The free server sleeps when idle, so the first load can take up to a minute.</div>';
+    try { await ready; } catch (e) { app.innerHTML = `<div class="empty"><strong>Could not reach the server</strong>${esc(e.message)}. Refresh in a minute.</div>`; return; }
+  }
   const [path, qs] = location.hash.slice(1).split('?');
   const q = new URLSearchParams(qs || '');
   if (q.get('role')) setRole(q.get('role'));
@@ -99,7 +102,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (map) { map.remove(); map = null; }
   clearInterval(tick);
-  const view = { pet: () => viewPet(parts[1], q), staff: () => viewFields(q), medical: () => viewMedical(parts[1] || 'nour'), sos: () => viewSos(q) }[parts[0]] || viewPets;
+  const view = { pet: () => viewPet(parts[1], q), staff: () => viewFields(q), medical: () => viewMedical(parts[1] || PETS[0].id), sos: () => viewSos(q) }[parts[0]] || viewPets;
   view();
   window.scrollTo(0, 0);
 }
@@ -157,7 +160,7 @@ function card(p) {
       <div class="pet__name"><strong>${esc(p.name)}</strong><span class="serial">${p.serial}</span></div>
       <span class="pet__meta">${esc(p.breed)} · ${p.age} · ${p.sex}</span>
       <div class="chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-      ${p.cleared ? `<span class="status status--ok">${icon('check')}Health cleared</span>` : `<span class="status status--wait">${icon('alert')}Vet check pending</span>`}
+      ${p.status !== 'AVAILABLE' ? `<span class="status status--wait">${icon('alert')}Reserved, application pending</span>` : p.cleared ? `<span class="status status--ok">${icon('check')}Health cleared</span>` : `<span class="status status--wait">${icon('alert')}Vet check pending</span>`}
     </div></a>`;
 }
 
@@ -169,7 +172,7 @@ function viewPet(id, q) {
   app.innerHTML = `
     <a class="back" href="#/pets">${icon('back')}All pets</a>
     <div class="profile">
-      <div class="profile__photo"><img src="${p.img}" alt="${esc(p.name)}, ${esc(p.breed)}"><p>Living at ${SHELTERS[p.shelter]} since ${p.intake}.</p></div>
+      <div class="profile__photo"><img src="${p.img}" alt="${esc(p.name)}, ${esc(p.breed)}"><p>Living at ${esc(p.shelter)} since ${p.intake}.</p></div>
       <article class="doc">
         <div class="doc__top">
           <div><h1>${esc(p.name)}</h1><span class="serial">Adoption record ${p.serial}</span></div>
@@ -178,13 +181,13 @@ function viewPet(id, q) {
         <dl class="rows">
           <dt>Species</dt><dd>${p.species === 'dog' ? 'Dog' : 'Cat'}, ${esc(p.breed)}</dd>
           <dt>Age</dt><dd>${p.age}</dd><dt>Sex</dt><dd>${p.sex}</dd>
-          <dt>Shelter</dt><dd>${SHELTERS[p.shelter]}</dd>
+          <dt>Shelter</dt><dd>${esc(p.shelter)}</dd>
           <dt>Health clearance</dt><dd>${p.cleared ? `Cleared by a vet, valid until ${p.until}` : 'Waiting for a vet check'}</dd>
         </dl>
         <h3>${p.species === 'dog' ? 'Dog' : 'Cat'} traits recorded by shelter staff</h3>
         <dl class="rows">${fs.map(f => `<dt>${esc(f.label)}</dt><dd>${show(f, valOf(p, f.key))}</dd>`).join('')}</dl>
         <div class="actions" id="actions">
-          <button class="btn" id="apply" ${p.cleared ? '' : 'disabled'}>Apply to adopt ${esc(p.name)}</button>
+          ${p.status === 'AVAILABLE' ? `<button class="btn" id="apply" ${p.cleared ? '' : 'disabled'}>Apply to adopt ${esc(p.name)}</button>` : `<span class="status status--wait">${icon('alert')}Reserved: an adoption application is pending</span>`}
           ${state.role === 'vet' ? `<a class="btn btn--ghost" href="#/medical/${p.id}">${icon('lock')}Medical records</a>` : ''}
         </div>
         ${p.cleared ? '' : '<p class="hint" style="margin-top:8px">Applications open once a vet clears this pet.</p>'}
@@ -192,11 +195,12 @@ function viewPet(id, q) {
       </article>
     </div>`;
   const area = app.querySelector('#applyArea');
+  let appId = 'PP-APP-demo';
   const done = () => {
     app.querySelector('#actions').remove();
     area.innerHTML = `<div class="receipt">${seal('Pending', 'wait', 'is-new')}<div>
-      <p><strong>Application PP-APP-0093 received</strong></p>
-      <p>Status: Pending. ${SHELTERS[p.shelter]} will review it and email you within 3 days.</p>
+      <p><strong>Application ${esc(appId)} received</strong></p>
+      <p>Status: Pending. ${esc(p.shelter)} will review it and email you within 3 days.</p>
       <p class="hint">Submitted ${now()} as ${ROLES[state.role]}.</p></div></div>`;
   };
   if (q.get('demo') === 'applied') return done();
@@ -213,10 +217,15 @@ function viewPet(id, q) {
       <p class="hint" id="err" role="alert"></p>
       <div><button class="btn">Send application</button></div></form>`;
     const form = area.querySelector('form');
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!form.checkValidity()) { form.querySelector('#err').textContent = 'Fill in your home, your reason, and tick the home-visit box.'; form.querySelector(':invalid').focus(); return; }
-      done(); toast('Application sent. You will get an email when the shelter replies.');
+      const [home, other, why] = [...form.querySelectorAll('select, input:not([type=checkbox]), textarea')].map(x => x.value);
+      try {
+        const r = await api('/core/applications', { method: 'POST', role: state.role, body: { animalId: p.id, answers: { home, otherPets: other, why } } });
+        appId = 'APP-' + r.id.slice(0, 8).toUpperCase();
+      } catch (err) { form.querySelector('#err').textContent = `The server refused this (${err.status}): ${err.message}. Only the Adopter role can apply.`; return; }
+      p.status = 'PENDING'; done(); toast('Application saved in the database. This pet is now reserved.');
     });
     form.querySelector('select').focus();
   });
@@ -266,7 +275,7 @@ function viewFields(q) {
       <td><strong>${esc(f.label)}</strong>${f.hidden ? ' <span class="tag">Hidden</span>' : ''}</td>
       <td>${{ yesno: 'Yes / No', choice: 'List', number: 'Number', text: 'Text' }[f.type]}</td>
       <td>${f.filter ? '<span class="tag tag--ok">Yes</span>' : '<span class="tag">No</span>'}</td>
-      <td class="hint">${esc(f.on)} by ${esc(f.by)}</td>
+      <td class="hint">${esc(f.on)}</td>
       <td><button class="linkbtn" data-hide="${i}">${f.hidden ? 'Show' : 'Hide'}</button></td></tr>`).join('');
     app.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click', () => {
       const f = FIELDS[state.tab][b.dataset.hide]; f.hidden = !f.hidden;
@@ -292,7 +301,7 @@ function viewFields(q) {
   }));
   const type = app.querySelector('#fType');
   type.addEventListener('change', () => { app.querySelector('#optsWrap').hidden = type.value !== 'choice'; });
-  app.querySelector('#add').addEventListener('submit', e => {
+  app.querySelector('#add').addEventListener('submit', async e => {
     e.preventDefault();
     const label = app.querySelector('#fLabel').value.trim(), err = app.querySelector('#fErr');
     const opts = app.querySelector('#fOpts').value.split(',').map(s => s.trim()).filter(Boolean);
@@ -300,75 +309,92 @@ function viewFields(q) {
     if (FIELDS[state.tab].some(f => slug(f.label) === slug(label))) { err.textContent = `"${label}" already exists for this species.`; return; }
     if (type.value === 'choice' && opts.length < 2) { err.textContent = 'A list needs at least two options.'; return; }
     err.textContent = '';
-    FIELDS[state.tab].push({ key: slug(label), label, type: type.value, options: opts, filter: app.querySelector('#fFilter').checked && ['yesno', 'choice'].includes(type.value), by: 'You', on: 'Today', fresh: true });
+    const key = slug(label).replace(/-/g, '_').replace(/^[^a-z]+/, '') || 'field';
+    try {
+      const f = await api(`/core/species/${SPECIES[state.tab]}/fields`, { method: 'POST', role: 'staff', body: { key, label, type: { yesno: 'bool', choice: 'enum' }[type.value] || type.value, ...(type.value === 'choice' ? { options: opts } : {}), filterable: app.querySelector('#fFilter').checked } });
+      FIELDS[state.tab].push({ ...toField(f), on: 'Just now, by you', fresh: true });
+    } catch (ex) { err.textContent = `Server said: ${ex.message}`; return; }
     state.fieldDone ??= Date.now() - state.fieldStart;
     e.target.reset(); app.querySelector('#optsWrap').hidden = true;
     rows(); preview(); clock();
-    toast(`"${label}" is live. Adopters can filter by it now.`);
+    toast(`"${label}" is saved in the database. Adopters can filter by it now.`);
   });
   rows(); preview(); clock();
   tick = setInterval(clock, 1000);
 }
 
 // ---------- medical records (QAS-3) ----------
-function viewMedical(id) {
+const fmtDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+async function viewMedical(id) {
   const p = PETS.find(x => x.id === id) || PETS[0];
-  const endpoint = `GET /api/v1/medical/animals/${p.serial}/records`;
-  if (state.role !== 'vet') {
+  const path = `/medical/animals/${p.id}/records`;
+  app.innerHTML = '<div class="empty"><strong>Asking the medical service…</strong></div>';
+  let data;
+  try { data = await api(path, { role: state.role }); }
+  catch (e) {
     const entry = { when: 'Today ' + now(), who: `You (${ROLES[state.role].toLowerCase()})`, result: 'DENIED' };
     ACCESS.unshift(entry);
     app.innerHTML = `<div class="denied"><article class="doc">
       <div class="denied__top">${seal('Access<br>denied', 'red', 'is-new')}
-        <div><h1>Medical records are for vets only</h1><p style="margin-top:6px">You are signed in as ${ROLES[state.role]}. The gateway stopped this request (403) and sent no medical data.</p></div></div>
-      <div class="logline"><strong>This attempt was logged.</strong><br>${entry.when} · role ${state.role.toUpperCase()} · ${endpoint} · DENIED · log entry AL-${state.logN++}</div>
+        <div><h1>Medical records are for vets only</h1><p style="margin-top:6px">You are signed in as ${ROLES[state.role]}. The gateway answered ${e.status || ''} (${esc(e.message)}) and sent no medical data.</p></div></div>
+      <div class="logline"><strong>This attempt was logged in the database.</strong><br>${entry.when} · role ${state.role.toUpperCase()} · GET /api/v1${path} · DENIED</div>
       <div class="actions" style="margin-top:0"><a class="btn btn--ghost" href="#/pet/${p.id}">${icon('back')}Back to ${esc(p.name)}</a></div>
-      <p class="hint">Prototype: choose Vet in the top bar to see the records.</p>
+      <p class="hint">Choose Vet in the top bar to see the records.</p>
     </article></div>`;
     return;
   }
   ACCESS.unshift({ when: 'Today ' + now(), who: 'You (vet)', result: 'ALLOWED' });
-  const recs = MED[p.id] ??= [{ date: p.intake, type: 'Vaccination', details: 'Rabies, 1-year vaccine', vet: 'Dr. Karim Adel', serial: 'MR-2' + p.serial.slice(-3) }];
   app.innerHTML = `
     <a class="back" href="#/pet/${p.id}">${icon('back')}${esc(p.name)}'s profile</a>
     <div class="head"><div><h1>${esc(p.name)} · medical record</h1><p>${icon('lock')} Medical service. Only vets can read this page, and every visit is logged.</p></div></div>
     <div class="split">
       <div>
         <article class="doc">
-          <div class="doc__top"><div><h2>${esc(p.breed)}, ${p.age}</h2><span class="serial">Animal ${p.serial} · ${SHELTERS[p.shelter]}</span></div><div id="sealBox"></div></div>
-          <table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Vet</th><th>Entry</th></tr></thead><tbody id="recs"></tbody></table>
+          <div class="doc__top"><div><h2>${esc(p.breed)}, ${esc(p.age)}</h2><span class="serial">Animal ${esc(p.serial)} · ${esc(p.shelter)}</span></div><div id="sealBox"></div></div>
+          <table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Entry</th></tr></thead><tbody id="recs"></tbody></table>
         </article>
       </div>
       <div>
         <section class="panel"><h2>Add to the record</h2>
           <form class="form" id="addRec" novalidate>
             <div class="two">
-              <label class="field">Type<select id="rType"><option>Vaccination</option><option>Treatment</option><option>Health clearance</option></select></label>
-              <label class="field">Date<input id="rDate" value="11 Dec 2026"></label>
+              <label class="field">Type<select id="rType"><option value="VACCINATION">Vaccination</option><option value="TREATMENT">Treatment</option><option value="CLEARANCE">Health clearance</option></select></label>
+              <label class="field">Date<input id="rDate" type="date"></label>
             </div>
             <label class="field">Details<input id="rDetails" required placeholder="e.g. Rabies, 1-year vaccine"></label>
             <p class="hint" id="rErr" role="alert"></p>
             <div><button class="btn">${icon('plus')}Save entry</button></div>
           </form>
         </section>
-        <section class="panel"><h2>Access log</h2><table><tbody id="log"></tbody></table></section>
+        <section class="panel"><h2>Access log (this visit)</h2><table><tbody id="log"></tbody></table></section>
       </div>
     </div>`;
+  const today = () => new Date().toISOString().slice(0, 10);
+  app.querySelector('#rDate').value = today();
   const draw = () => {
+    const c = data.latestClearance;
+    if (c) { p.cleared = c.cleared; p.until = fmtDate(c.valid_until); }
     app.querySelector('#sealBox').innerHTML = p.cleared ? seal('Health<br>cleared') : seal('Check<br>pending', 'wait');
-    app.querySelector('#recs').innerHTML = recs.map(r => `<tr class="${r.fresh ? 'is-new' : ''}"><td class="nw">${esc(r.date)}</td><td>${r.type === 'Health clearance' ? '<span class="tag tag--ok">Clearance</span>' : esc(r.type)}</td><td>${esc(r.details)}</td><td class="nw">${esc(r.vet)}</td><td class="serial">${r.serial}</td></tr>`).join('');
+    const recs = [...data.records].sort((x, y) => x.record_date.localeCompare(y.record_date));
+    app.querySelector('#recs').innerHTML = recs.map(r => `<tr><td class="nw">${fmtDate(r.record_date)}</td><td>${esc(r.type[0] + r.type.slice(1).toLowerCase())}</td><td>${esc(r.details)}</td><td class="serial">${r.id.slice(0, 8)}</td></tr>`).join('')
+      + (c ? `<tr><td class="nw">${fmtDate(c.issued_at)}</td><td><span class="tag tag--ok">Clearance</span></td><td>${c.cleared ? 'Fit for adoption' : 'Not cleared'}, valid until ${fmtDate(c.valid_until)}</td><td></td></tr>` : '');
     app.querySelector('#log').innerHTML = ACCESS.slice(0, 5).map(a => `<tr><td class="hint">${esc(a.when)}</td><td>${esc(a.who)}</td><td><span class="tag ${a.result === 'ALLOWED' ? 'tag--ok' : 'tag--no'}">${a.result}</span></td></tr>`).join('');
-    recs.forEach(r => delete r.fresh);
   };
-  app.querySelector('#addRec').addEventListener('submit', e => {
+  app.querySelector('#addRec').addEventListener('submit', async e => {
     e.preventDefault();
+    const err = app.querySelector('#rErr');
     const details = app.querySelector('#rDetails').value.trim(), type = app.querySelector('#rType').value;
-    if (!details) { app.querySelector('#rErr').textContent = 'Write what was given or done.'; return app.querySelector('#rDetails').focus(); }
-    const serial = 'MR-' + state.serialN++;
-    recs.push({ date: app.querySelector('#rDate').value, type, details, vet: 'You', serial, fresh: true });
-    if (type === 'Health clearance') { p.cleared = true; p.until = '11 Jun 2027'; }
-    e.target.reset(); app.querySelector('#rDate').value = '11 Dec 2026'; app.querySelector('#rErr').textContent = '';
+    if (!details) { err.textContent = 'Write what was given or done.'; return app.querySelector('#rDetails').focus(); }
+    const recordDate = app.querySelector('#rDate').value || today();
+    const until = new Date(recordDate); until.setMonth(until.getMonth() + 6);
+    const body = type === 'CLEARANCE'
+      ? { type: 'NOTE', details, recordDate, clearance: { cleared: true, validUntil: until.toISOString().slice(0, 10) } }
+      : { type, details, recordDate };
+    try { await api(path, { method: 'POST', role: 'vet', body }); data = await api(path, { role: 'vet' }); }
+    catch (ex) { err.textContent = `Server said: ${ex.message}`; return; }
+    e.target.reset(); app.querySelector('#rDate').value = today(); err.textContent = '';
     draw();
-    toast(type === 'Health clearance' ? `${serial} saved. The adoption profile now shows "Health cleared".` : `${serial} saved to ${p.name}'s record.`);
+    toast(type === 'CLEARANCE' ? 'Clearance saved. The adoption profile now shows "Health cleared".' : `Saved to ${p.name}'s record.`);
   });
   draw();
 }
@@ -383,7 +409,8 @@ function viewSos(q) {
         <div class="mapnote">${icon('pin')}<span id="pinText">No pin yet. Click the map or use your location.</span></div></div>
       <div id="sosSide"></div>
     </div>`;
-  let pin = null, marker = null;
+  let pin = null, marker = null, reportId = 'demo';
+  const idemKey = crypto.randomUUID();
   const setPin = ll => {
     pin = ll;
     app.querySelector('#pinText').textContent = `Pin at ${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}`;
@@ -399,7 +426,7 @@ function viewSos(q) {
   const side = app.querySelector('#sosSide');
   const receipt = () => {
     side.innerHTML = `<article class="doc doc--red">
-      <div class="doc__top"><div><h2>Report received</h2><span class="serial">SOS-2026-00318 · saved ${now()}</span></div>${seal('SOS<br>open', 'red', 'is-new')}</div>
+      <div class="doc__top"><div><h2>Report received</h2><span class="serial">SOS ${esc(reportId)} · saved ${now()}</span></div>${seal('SOS<br>open', 'red', 'is-new')}</div>
       <p>Your report is saved, so it can't be lost even if a server fails. Sending it again from this page won't create a second report.</p>
       <h3>Shelters being told now</h3>
       <ul class="near">
@@ -426,12 +453,17 @@ function viewSos(q) {
       <button class="btn btn--sos">${icon('alert')}Send emergency report</button>
     </form></section>`;
   side.querySelector('#locate').addEventListener('click', () => { setPin([30.0523, 31.2368]); map?.setView([30.0523, 31.2368], 15); });
-  side.querySelector('#sosForm').addEventListener('submit', e => {
+  side.querySelector('#sosForm').addEventListener('submit', async e => {
     e.preventDefault();
     const err = side.querySelector('#sErr');
     if (!pin) { err.textContent = 'Drop a pin on the map first so shelters can find the animal.'; return; }
     if (!side.querySelector('#desc').value.trim()) { err.textContent = 'Add a short description so the rescuer knows what to look for.'; return side.querySelector('#desc').focus(); }
-    receipt(); toast('Report saved. Nearby shelters are being notified.');
+    const sit = side.querySelector('#sit').value, desc = side.querySelector('#desc').value.trim();
+    try {
+      const r = await api('/rescue/sos', { method: 'POST', headers: { 'Idempotency-Key': idemKey }, body: { lat: pin[0], lng: pin[1], description: `${sit}: ${desc}` } });
+      reportId = r.reportId.slice(0, 8).toUpperCase();
+    } catch (ex) { err.textContent = `Server said: ${ex.message}`; return; }
+    receipt(); toast('Report saved in the database. Nearby shelters are being notified.');
   });
 }
 

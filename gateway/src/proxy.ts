@@ -36,7 +36,8 @@ export function proxyRequest(
     "x-user-role",
     "x-forwarded-for",
     "x-real-ip",
-    "x-client-ip"
+    "x-client-ip",
+    "x-internal-token"
   ]) {
     delete headers[header];
   }
@@ -45,6 +46,7 @@ export function proxyRequest(
   headers["x-forwarded-for"] = clientIp;
   headers["x-real-ip"] = clientIp;
   headers["x-client-ip"] = clientIp;
+  if (process.env.INTERNAL_TOKEN) headers["x-internal-token"] = process.env.INTERNAL_TOKEN;
   if (user) {
     headers["x-user-id"] = user.userId;
     headers["x-user-role"] = user.role;

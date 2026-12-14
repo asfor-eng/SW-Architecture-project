@@ -31,7 +31,7 @@ function requiredEnvironment(name: string): string {
   return value;
 }
 
-const databaseUrl = requiredEnvironment("DATABASE_URL");
+const databaseUrl = process.env.CORE_DATABASE_URL ?? requiredEnvironment("DATABASE_URL");
 const redisUrl = requiredEnvironment("REDIS_URL");
 const jwtSecret = requiredEnvironment("JWT_SECRET");
 
@@ -69,7 +69,7 @@ async function start(): Promise<void> {
     animals: new AnimalController(profileService),
     search: new SearchController(new SearchService(animals, schemas, cache)),
     applications: new ApplicationController(
-      new ApplicationService(applications, jobs)
+      new ApplicationService(applications, jobs, cache)
     ),
     photos: new PhotoController(new PhotoService(animals, storage, jobs)),
     internalAnimals: new InternalAnimalController(profileService)

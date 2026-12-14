@@ -13,7 +13,10 @@ export class CoreSyncAdapter {
         `${this.coreServiceUrl.replace(/\/+$/, "")}/internal/animals/${animalId}/clearance`,
         {
           method: "PATCH",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            "x-internal-token": process.env.INTERNAL_TOKEN ?? ""
+          },
           body: JSON.stringify({ isCleared }),
           signal: AbortSignal.timeout(this.timeoutMs)
         }

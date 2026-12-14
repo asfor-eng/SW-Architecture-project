@@ -81,7 +81,7 @@ export class AnimalRepository {
   }
 
   async search(filters: AnimalSearchFilters): Promise<AnimalSearchResult> {
-    const where: string[] = [`a.status = 'AVAILABLE'`];
+    const where: string[] = [`a.status IN ('AVAILABLE', 'PENDING')`];
     const params: unknown[] = [];
     const addParam = (value: unknown): string => {
       params.push(value);

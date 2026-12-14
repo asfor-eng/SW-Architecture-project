@@ -11,7 +11,11 @@ export class ApplicationRepository {
     answers: Record<string, unknown>
   ): Promise<ApplicationRecord> {
     const result = await this.pool.query<ApplicationRecord>(
-      `INSERT INTO core.applications (id, animal_id, user_id, answers, status)
+      `WITH reserved AS (
+         UPDATE core.animals SET status = 'PENDING', updated_at = now()
+         WHERE id = $2 AND status = 'AVAILABLE'
+       )
+       INSERT INTO core.applications (id, animal_id, user_id, answers, status)
        VALUES ($1, $2, $3, $4::jsonb, 'PENDING')
        RETURNING id, animal_id, user_id, answers, status, decided_by, updated_at`,
       [id, animalId, userId, JSON.stringify(answers)]
