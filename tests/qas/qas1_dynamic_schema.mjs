@@ -22,7 +22,7 @@ const legacyAnimal = await apiRequest("/api/v1/core/animals", {
     shelterId: demoShelterId,
     speciesId,
     name: `QAS-1 legacy ${suffix}`,
-    attributes: { breed: "QAS legacy" }
+    attributes: { energy: "Calm" }
   }
 });
 assert.equal(legacyAnimal.response.status, 201, JSON.stringify(legacyAnimal.payload));
@@ -51,7 +51,7 @@ const newAnimal = await apiRequest("/api/v1/core/animals", {
     shelterId: demoShelterId,
     speciesId,
     name: `QAS-1 dynamic ${suffix}`,
-    attributes: { breed: "QAS dynamic", [fieldKey]: suffix }
+    attributes: { energy: "Medium", [fieldKey]: suffix }
   }
 });
 assert.equal(newAnimal.response.status, 201, JSON.stringify(newAnimal.payload));
@@ -69,7 +69,7 @@ assert.ok(search.payload.animals.some((animal) => animal.id === newAnimal.payloa
 
 const legacyFilter = new URLSearchParams({
   species: speciesId,
-  "attr.breed": "QAS legacy",
+  "attr.energy": "Calm",
   page: "1"
 });
 const legacySearch = await apiRequest(`/api/v1/core/animals?${legacyFilter}`, {

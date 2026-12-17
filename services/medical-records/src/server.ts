@@ -24,6 +24,8 @@ const coreServiceUrl =
 
 async function start(): Promise<void> {
   const pool = new Pool({ connectionString: databaseUrl });
+  // Supabase's pooler closes idle connections; without this listener the process crashes.
+  pool.on("error", (error) => console.error("medical-records database connection error", error.message));
   const identity = await pool.query<{ current_user: string }>(
     "SELECT current_user"
   );

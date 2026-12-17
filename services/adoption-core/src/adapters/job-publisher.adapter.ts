@@ -21,6 +21,7 @@ export class JobPublisher {
     this.queue = new Queue("pet-portal", {
       connection: redisConnection(redisUrl)
     });
+    this.queue.on("error", (error) => console.error("adoption-core queue error", error.message));
   }
 
   async publish(

@@ -14,6 +14,7 @@ export class JobPublisher {
       console.warn("rescue-geo Redis connection error", error)
     );
     this.queue = new Queue("pet-portal", { connection: this.redis });
+    this.queue.on("error", (error) => console.warn("rescue-geo queue error", error.message));
   }
 
   async publish(

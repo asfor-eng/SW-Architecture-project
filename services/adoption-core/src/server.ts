@@ -37,6 +37,8 @@ const jwtSecret = requiredEnvironment("JWT_SECRET");
 
 async function start(): Promise<void> {
   const pool = new Pool({ connectionString: databaseUrl });
+  // Supabase's pooler closes idle connections; without this listener the process crashes.
+  pool.on("error", (error) => console.error("adoption-core database connection error", error.message));
   const redis = new Redis(redisUrl);
   redis.on("error", (error) => console.error("adoption-core Redis error", error));
   try {

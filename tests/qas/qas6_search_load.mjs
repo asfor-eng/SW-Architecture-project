@@ -44,7 +44,7 @@ async function worker() {
       if (
         response.status !== 200 ||
         !Array.isArray(payload.animals) ||
-        payload.animals.some((animal) => animal.attributes?.[filterKey] !== filterValue)
+        payload.animals.some((animal) => String(animal.attributes?.[filterKey]) !== filterValue)
       ) {
         failures += 1;
       }
